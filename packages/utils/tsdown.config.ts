@@ -5,7 +5,9 @@ export default defineConfig({
     index: "src/index.ts"
   },
   format: ["cjs", "esm"],
-  dts: true,
+  dts: {
+    generator: "oxc"
+  },
   sourcemap: true,
   outDir: "dist",
   clean: true,

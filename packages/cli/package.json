@@ -46,7 +46,7 @@
   "devDependencies": {
     "@biomejs/biome": "catalog:quality",
     "@types/bun": "catalog:",
-    "@types/node": "catalog:",
+    "@types/node": "~24.11.0",
     "@vitest/coverage-v8": "catalog:testing",
     "tsdown": "catalog:build",
     "typescript": "catalog:",
