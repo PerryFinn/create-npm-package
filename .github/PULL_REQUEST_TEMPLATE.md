@@ -10,7 +10,7 @@
 
 ### Tests
 
-- [ ] 已运行 `bun run ci`（lint → check:type → test → build → check:exports）
+- [ ] 已运行 `bun run ci`（lint → check:type → test:coverage → build → check:exports）
 - [ ] 如为局部改动，已额外运行对应 workspace 的命令（例如 `bun run --filter <包名> test`）
 
 ### Changesets

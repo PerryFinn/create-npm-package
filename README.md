@@ -30,8 +30,9 @@
 
 ## 开发环境
 
-- Node.js `^24.15.0` 或 `>=26.0.0`，CI 从 `.node-version` 读取固定版本。
+- 开发、构建和发布使用 Node 26.13.1 LTS。CI 从 `.node-version` 读取，Volta 从根 `package.json` 读取。
 - Bun `1.4.5`，CI 从根 `package.json` 的 `packageManager` 读取版本。
+- 安装发布包时，`@perryfinn/cli` 支持 Node `^24.11.0 || >=26.0.0`，`@perryfinn/utils` 支持 Node `^26.13.1`。
 
 ## 从模板创建
 
@@ -45,30 +46,27 @@ bun run ci
 
 例如，仓库 `acme/my-tool` 用 `@acme` 初始化后，库名为 `@acme/my-tool`，CLI 包名为 `@acme/my-tool-cli`，命令为 `my-tool`。脚本会更新包的元数据、文档和 CLI 示例，清理模板自带的发版历史。首次安装会更新 `bun.lock`，把它和初始化改动一起提交。
 
-脚本要求新仓库的 `origin` 指向 GitHub，工作区干净，两个示例包仍使用模板原名。初始化之后，如果只需要一个包，可以删除 `packages/cli` 或 `packages/utils`。删除库时，同时移除 CLI 的 `package.json` 中对应的 `workspace:*` 依赖。删减后再运行 `bun install` 和 `bun run ci`。
+脚本要求新仓库的 `origin` 指向 GitHub，工作区干净，两个示例包仍使用模板原名。初始化之后，如果只需要一个包，可以删除 `packages/cli` 或 `packages/utils`。删减后再运行 `bun install` 和 `bun run ci`。
 
 ## 运行模板示例
 
 ```bash
-bun install
+bun install --frozen-lockfile
 bun run ci
 ```
 
 ## 常用命令（根目录）
 
-- `bun run lint`：在全部 workspace 执行 lint
-- `bun run lint:fix`：在全部 workspace 自动修复 lint
-- `bun run check:type`：在全部 workspace 执行类型检查
+- `bun run lint`：检查仓库代码
+- `bun run lint:fix`：自动修复仓库中的 lint 问题
+- `bun run check:type`：检查根脚本、workspace 源码、测试和构建配置的类型
 - `bun run test`：在全部 workspace 执行测试
 - `bun run test:coverage`：在全部 workspace 生成覆盖率
 - `bun run build`：在全部 workspace 打包
-- `bun run check:exports`：校验库包导出和 CLI bin 可执行性
+- `bun run check:exports`：用 npm 打包和安装 workspace，校验库包导出与 CLI 命令
 - `bun run ci`：完整本地 CI（lint → check:type → test:coverage → build → check:exports）
 
-导出检查由共享脚本驱动：
-
-- `scripts/check-exports.ts`：用 ATTW 校验库包导出和类型声明。
-- `scripts/check-cli-bin.ts`：打包 CLI，解压 tarball，并验证 bin shebang、执行权限和基本输出。
+包校验在独立临时目录安装 tarball。它用 Node 运行 `utils` 的 ESM 和 CJS 导出，并用 ATTW 检查类型声明。GitHub CI 还用 Node 24.11.0 安装同一个 CLI tarball，运行 `perryfinn` 和 `perryfinn --help`。
 
 按包执行示例：
 
@@ -79,7 +77,7 @@ bun run --filter @perryfinn/cli test
 
 ## 发布流程（Changesets）
 
-发布包会包含 `dist`、`README.md` 和 `LICENSE.txt`。因为 `dist` 不提交到 Git，发布前必须先构建。
+发布包包含 `dist`、`README.md` 和 `LICENSE.txt`。`bun run release:publish` 负责构建、打包、校验并将已校验的 tarball 发布到 npm 官方源。日常安装开发依赖使用仓库配置的镜像。
 
 ### 启用自动发布
 
@@ -91,7 +89,7 @@ bun run --filter @perryfinn/cli test
 
 原模板仓库通过 CI 验证模板示例，发布变量留空。
 
-启用后，`main` 的推送通过 CI 就会运行 Changesets。有待处理的变更集时，它会创建或更新 release PR。没有待处理的变更集时，它会尝试发布 npm 上尚未存在的包版本。
+启用后，Changesets 会处理通过 CI 的最新 `main` 提交。有待处理的变更集时，它会创建或更新 release PR。变更集处理完后，它会发布 npm 上尚未存在且通过包校验的版本。
 
 ### 手动发布
 
@@ -110,7 +108,6 @@ bun run release:version
 3. 发布所有需要发布的 workspace 包
 
 ```bash
-bun run build
 bun run release:publish
 ```
 

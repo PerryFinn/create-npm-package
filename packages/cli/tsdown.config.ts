@@ -10,7 +10,6 @@ export default defineConfig({
   outDir: "dist",
   clean: true,
   minify: false,
-  target: "node22",
   banner: {
     js: "#!/usr/bin/env node"
   },

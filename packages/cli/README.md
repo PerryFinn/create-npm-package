@@ -4,8 +4,10 @@ PerryFinn monorepo 的命令行工具包。
 
 ## 安装
 
+支持 Node `^24.11.0 || >=26.0.0`。
+
 ```bash
-bun add -g @perryfinn/cli
+npm install -g @perryfinn/cli
 ```
 
 ## 使用

@@ -139,13 +139,16 @@ const main = async (): Promise<void> => {
       const bins = manifest.bin;
       const binPath = bins?.[TEMPLATE_BIN];
       const dependencies = manifest.dependencies;
-      if (!bins || !binPath || !dependencies || dependencies[TEMPLATE_LIBRARY] !== "workspace:*") {
+      const libraryDependency = dependencies?.[TEMPLATE_LIBRARY];
+      if (!bins || !binPath || (libraryDependency !== undefined && libraryDependency !== "workspace:*")) {
         throw new Error("CLI 的示例 bin 或 workspace 依赖已修改，请检查其 package.json。");
       }
       delete bins[TEMPLATE_BIN];
       bins[projectName] = binPath;
-      dependencies[libraryName] = dependencies[TEMPLATE_LIBRARY];
-      delete dependencies[TEMPLATE_LIBRARY];
+      if (dependencies && libraryDependency === "workspace:*") {
+        dependencies[libraryName] = libraryDependency;
+        delete dependencies[TEMPLATE_LIBRARY];
+      }
     }
 
     edits.push({ path, original, updated: `${JSON.stringify(manifest, null, 2)}\n` });

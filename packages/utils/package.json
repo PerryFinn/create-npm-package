@@ -44,7 +44,7 @@
   ],
   "scripts": {
     "build": "tsdown",
-    "check:exports": "bun ../../scripts/check-exports.ts",
+    "check:exports": "bun ../../scripts/check-package.ts",
     "check:type": "tsc --noEmit",
     "lint": "biome check . --no-errors-on-unmatched",
     "lint:fix": "biome check --write . --no-errors-on-unmatched",
@@ -62,10 +62,13 @@
     "vitest": "catalog:testing"
   },
   "engines": {
-    "bun": ">=1.0.0",
-    "node": "^24.15.0 || >=26.0.0"
+    "node": "^26.13.1"
+  },
+  "volta": {
+    "extends": "../../package.json"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }

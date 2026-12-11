@@ -7,7 +7,6 @@
       "devDependencies": {
         "@biomejs/biome": "catalog:quality",
         "@changesets/cli": "^3.1.0",
-        "@changesets/types": "^7.0.0",
         "@commitlint/cli": "^21.3.0",
         "@commitlint/config-conventional": "^21.3.0",
         "@commitlint/types": "^21.3.0",
@@ -25,9 +24,6 @@
       "version": "0.1.1",
       "bin": {
         "perryfinn": "./dist/index.cjs",
-      },
-      "dependencies": {
-        "@perryfinn/utils": "workspace:*",
       },
       "devDependencies": {
         "@biomejs/biome": "catalog:quality",

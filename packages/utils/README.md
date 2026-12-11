@@ -4,8 +4,10 @@ PerryFinn monorepo 的工具函数模块。
 
 ## 安装
 
+支持 Node `^26.13.1`。
+
 ```bash
-bun add @perryfinn/utils
+npm install @perryfinn/utils
 ```
 
 ## 使用

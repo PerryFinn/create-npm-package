@@ -33,15 +33,12 @@
   ],
   "scripts": {
     "build": "tsdown",
-    "check:exports": "bun ../../scripts/check-cli-bin.ts",
+    "check:exports": "bun ../../scripts/check-package.ts",
     "check:type": "tsc --noEmit",
     "lint": "biome check . --no-errors-on-unmatched",
     "lint:fix": "biome check --write . --no-errors-on-unmatched",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage"
-  },
-  "dependencies": {
-    "@perryfinn/utils": "workspace:*"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:quality",
@@ -53,10 +50,13 @@
     "vitest": "catalog:testing"
   },
   "engines": {
-    "bun": ">=1.0.0",
-    "node": "^24.15.0 || >=26.0.0"
+    "node": "^24.11.0 || >=26.0.0"
+  },
+  "volta": {
+    "extends": "../../package.json"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }
