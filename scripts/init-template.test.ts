@@ -8,7 +8,7 @@ const root = resolve(import.meta.dir, "..");
 const manifest = await Bun.file(join(root, "package.json")).json();
 const isTemplate = manifest.repository?.url === "git+https://github.com/PerryFinn/create-npm-package.git";
 
-test.skipIf(!isTemplate)("初始化后 README 应只保留新项目的开发和发布说明", async () => {
+test.skipIf(!isTemplate)("初始化后 README 和 CLI 应使用新项目名称，无需改写 CLI 源码和测试", async () => {
   const cwd = await mkdtemp(join(tmpdir(), "init-template-"));
   try {
     const files = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" });
@@ -21,6 +21,10 @@ test.skipIf(!isTemplate)("初始化后 README 应只保留新项目的开发和�
     git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "initial");
     git("remote", "add", "origin", "https://github.com/BlueOak/Hello-Kit.git");
     execFileSync(process.execPath, ["scripts/init-template.ts", "--scope", "@oak-tools"], { cwd });
+
+    expect(git("diff", "--name-only", "--", "packages/cli/src", "packages/cli/tests").toString()).toBe("");
+    const help = execFileSync(process.execPath, ["packages/cli/src/index.ts", "--help"], { cwd, encoding: "utf8" });
+    expect(help).toContain("Usage: hello-kit [options]");
 
     const readme = await Bun.file(join(cwd, "README.md")).text();
     expect(readme).not.toMatch(

@@ -167,13 +167,7 @@ const main = async (): Promise<void> => {
     "PerryFinn monorepo": projectName
   };
   const sampleNames = /@perryfinn\/(?:utils|cli)|perryfinn-monorepo|PerryFinn monorepo|\bperryfinn\b/g;
-  for (const path of [
-    "README.md",
-    "packages/utils/README.md",
-    "packages/cli/README.md",
-    "packages/cli/src/run.ts",
-    "packages/cli/tests/index.test.ts"
-  ]) {
+  for (const path of ["README.md", "packages/utils/README.md", "packages/cli/README.md"]) {
     const original = await read(path);
     let updated = original.replace(sampleNames, (match) => replacements[match] ?? match);
     if (path === "README.md") {

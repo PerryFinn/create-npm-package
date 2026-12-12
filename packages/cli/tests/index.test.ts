@@ -3,8 +3,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vitest";
+import manifest from "../package.json" with { type: "json" };
 import { isDirectRun, main } from "../src/index.js";
 import { run } from "../src/run.js";
+
+const [command] = Object.keys(manifest.bin);
 
 describe("run", () => {
   it("应输出默认就绪信息", () => {
@@ -14,7 +17,7 @@ describe("run", () => {
     });
 
     expect(code).toBe(0);
-    expect(messages).toEqual(["perryfinn cli ready"]);
+    expect(messages).toEqual([`${command} cli ready`]);
   });
 
   it.each(["--help", "-h"])("应为 %s 输出帮助信息", (flag) => {
@@ -24,7 +27,7 @@ describe("run", () => {
     });
 
     expect(code).toBe(0);
-    expect(messages[0]).toContain("Usage: perryfinn [options]");
+    expect(messages[0]).toContain(`Usage: ${command} [options]`);
     expect(messages[0]).toContain("-h, --help");
   });
 
@@ -40,7 +43,7 @@ describe("run", () => {
     expect(run(args, write, writeError)).toBe(1);
     expect(write).not.toHaveBeenCalled();
     expect(writeError).toHaveBeenCalledWith(expect.stringContaining(`"${invalid}"`));
-    expect(writeError).toHaveBeenCalledWith(expect.stringContaining("perryfinn --help"));
+    expect(writeError).toHaveBeenCalledWith(expect.stringContaining(`${command} --help`));
   });
 });
 
@@ -52,11 +55,11 @@ describe("main", () => {
     });
 
     expect(code).toBe(0);
-    expect(messages[0]).toContain("Usage: perryfinn [options]");
+    expect(messages[0]).toContain(`Usage: ${command} [options]`);
   });
 
   it("应识别通过符号链接路径直接执行的入口", async () => {
-    const tempDir = await mkdtemp(join(tmpdir(), "perryfinn-cli-entry-"));
+    const tempDir = await mkdtemp(join(tmpdir(), "cli-entry-"));
 
     try {
       const realEntry = join(tempDir, "index.cjs");
