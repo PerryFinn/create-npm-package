@@ -120,7 +120,9 @@ bun run --filter @perryfinn/cli test
 bunx changeset add
 ```
 
-2. 计算版本并更新 changelog
+2. 更新版本、changelog 和 `bun.lock`，由 Changesets 一次提交
+
+如果暂存区或 `bun.lock` 已有改动，命令会列出文件并停止。请先处理这些改动。
 
 ```bash
 bun run release:version
