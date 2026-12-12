@@ -75,13 +75,17 @@ bun run ci
 - `bun run lint`：检查仓库代码
 - `bun run lint:fix`：自动修复仓库中的 lint 问题
 - `bun run check:type`：检查根脚本、workspace 源码、测试和构建配置的类型
-- `bun run test`：在全部 workspace 执行测试
-- `bun run test:coverage`：在全部 workspace 生成覆盖率
+- `bun run test`：先用 Bun 运行 `scripts/` 下的测试，再用 Vitest 运行全部 workspace 的测试
+- `bun run test:coverage`：运行与 `bun run test` 相同的测试，仅统计各 workspace 的覆盖率
 - `bun run build`：在全部 workspace 打包
 - `bun run check:exports`：用 npm 打包和安装 workspace，校验库包导出与 CLI 命令。单独校验前请先运行 `bun run build`。
 - `bun run ci`：完整本地 CI（lint → check:type → test:coverage → build → check:exports）
 
-包校验在独立临时目录安装 tarball。它用 Node 运行 `utils` 的 ESM 和 CJS 导出，并用 ATTW 检查类型声明。GitHub CI 还用 Node 24.11.0 安装同一个 CLI tarball，运行 `perryfinn` 和 `perryfinn --help`。本地也可以将 `CLI_COMPAT_NODE_DIR` 设为另一版本的 `node` 可执行文件所在目录，额外校验 CLI。指定的目录无效时，校验会失败。
+包校验在独立临时目录安装 tarball。它用 Node 运行 `utils` 的 ESM 和 CJS 导出，并用 ATTW 检查类型声明。
+
+CLI 校验要求 `perryfinn` 输出启动信息，`perryfinn --help` 的 `Usage` 行显示实际命令名。输入 `perryfinn --hepl` 时，CLI 应在标准错误流中指出错误参数 `--hepl`，并返回退出码 `1`。
+
+GitHub CI 还用 Node 24.11.0 安装同一个 CLI tarball 并重复这些检查。本地也可以将 `CLI_COMPAT_NODE_DIR` 设为另一版本的 `node` 可执行文件所在目录，额外校验 CLI。指定的目录无效时，校验会失败。
 
 按包执行示例：
 

@@ -56,8 +56,8 @@
     "prepare": "bunx husky",
     "release:publish": "bun scripts/release-publish.ts",
     "release:version": "changeset version",
-    "test": "bun run --workspaces test",
-    "test:coverage": "bun run --workspaces test:coverage"
+    "test": "bun test ./scripts && bun run --workspaces test",
+    "test:coverage": "bun test ./scripts && bun run --workspaces test:coverage"
   },
   "lint-staged": {
     "**/package.json": [
