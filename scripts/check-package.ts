@@ -16,6 +16,13 @@ assert.equal(add(2, 3), 5);
 assert.equal(createRequire(import.meta.url)(name).add(2, 3), 5);
 `;
 
+export function checkCliOutput(command: string, help: string, exitCode: number, stderr: string): void {
+  const usageCommand = help.match(/^Usage:[ \t]+(\S+)/mu)?.[1];
+  assert.equal(usageCommand, command, `${command} --help must show the installed command in Usage`);
+  assert.equal(exitCode, 1, `${command} --hepl must exit with code 1`);
+  assert(stderr.includes("--hepl"), `${command} --hepl must report the unknown argument on stderr`);
+}
+
 export async function checkPackageTarball(name: string, tarball: string, nodeBinDir?: string): Promise<void> {
   // 保留项目选定的 Node 版本，以便在仓库外的临时目录运行 npm 和包入口。
   const runtimeDir = nodeBinDir ?? dirname((await $`node -p process.execPath`.text()).trim());
@@ -35,10 +42,13 @@ export async function checkPackageTarball(name: string, tarball: string, nodeBin
         const launcher = join(consumerDir, "node_modules", ".bin", command);
         const source = await Bun.file(launcher).text();
         assert.match(source, /^#!\/usr\/bin\/env node\r?\n/u, `${command} needs a Node shebang`);
-        const ready = await $`${launcher}`.cwd(consumerDir).env(env).text();
-        const help = await $`${launcher} --help`.cwd(consumerDir).env(env).text();
+        const [ready, help, invalid] = await Promise.all([
+          $`${launcher}`.cwd(consumerDir).env(env).text(),
+          $`${launcher} --help`.cwd(consumerDir).env(env).text(),
+          $`${launcher} --hepl`.cwd(consumerDir).env(env).nothrow().quiet()
+        ]);
         assert(ready.trim(), `${command} did not print startup output`);
-        assert.match(help, /^Usage:[ \t]+\S/mu, `${command} --help did not print a Usage line`);
+        checkCliOutput(command, help, invalid.exitCode, invalid.stderr.toString());
       }
     } else {
       await $`node --input-type=module --eval ${checkUtilsExports} ${name}`.cwd(consumerDir).env(env);

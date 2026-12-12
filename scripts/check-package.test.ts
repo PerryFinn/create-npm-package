@@ -2,6 +2,17 @@ import { expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { checkCliOutput } from "./check-package";
+
+test("应核对完整的 CLI 命令名和未知参数的退出码与错误提示", () => {
+  const command = "demo.tool-cli";
+  const help = `Usage: ${command} [options]`;
+  const stderr = "Unknown argument: --hepl";
+  expect(() => checkCliOutput(command, help, 1, stderr)).not.toThrow();
+  expect(() => checkCliOutput(command, `Usage: ${command}-old`, 1, stderr)).toThrow("Usage");
+  expect(() => checkCliOutput(command, help, 0, stderr)).toThrow("exit");
+  expect(() => checkCliOutput(command, help, 1, "")).toThrow("stderr");
+});
 
 test("应在打包前提示缺失的构建产物和无效的兼容性 Node 目录", async () => {
   const cwd = await mkdtemp(join(tmpdir(), "check-package-"));
