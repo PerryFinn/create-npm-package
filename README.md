@@ -63,10 +63,10 @@ bun run ci
 - `bun run test`：在全部 workspace 执行测试
 - `bun run test:coverage`：在全部 workspace 生成覆盖率
 - `bun run build`：在全部 workspace 打包
-- `bun run check:exports`：用 npm 打包和安装 workspace，校验库包导出与 CLI 命令
+- `bun run check:exports`：用 npm 打包和安装 workspace，校验库包导出与 CLI 命令。单独校验前请先运行 `bun run build`。
 - `bun run ci`：完整本地 CI（lint → check:type → test:coverage → build → check:exports）
 
-包校验在独立临时目录安装 tarball。它用 Node 运行 `utils` 的 ESM 和 CJS 导出，并用 ATTW 检查类型声明。GitHub CI 还用 Node 24.11.0 安装同一个 CLI tarball，运行 `perryfinn` 和 `perryfinn --help`。
+包校验在独立临时目录安装 tarball。它用 Node 运行 `utils` 的 ESM 和 CJS 导出，并用 ATTW 检查类型声明。GitHub CI 还用 Node 24.11.0 安装同一个 CLI tarball，运行 `perryfinn` 和 `perryfinn --help`。本地也可以将 `CLI_COMPAT_NODE_DIR` 设为另一版本的 `node` 可执行文件所在目录，额外校验 CLI。指定的目录无效时，校验会失败。
 
 按包执行示例：
 

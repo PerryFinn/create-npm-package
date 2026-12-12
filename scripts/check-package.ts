@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { $ } from "bun";
 
-type PackageManifest = { name: string; bin?: string | Record<string, string> };
+type PackageManifest = { name: string; bin?: string | Record<string, string>; main?: string; module?: string };
 
 const checkUtilsExports = `
 import assert from "node:assert/strict";
@@ -54,7 +54,23 @@ export async function checkPackageTarball(name: string, tarball: string, nodeBin
 }
 
 if (import.meta.main) {
-  const { name, bin }: PackageManifest = await Bun.file("package.json").json();
+  const { name, bin, main, module }: PackageManifest = await Bun.file("package.json").json();
+  for (const entry of [main, module]) {
+    if (entry && !(await Bun.file(entry).exists())) {
+      console.error(`${name} is missing ${entry}. Run \`bun run build\` first.`);
+      process.exit(1);
+    }
+  }
+
+  const cliCompatNodeDir = bin === undefined ? undefined : process.env.CLI_COMPAT_NODE_DIR;
+  if (
+    cliCompatNodeDir !== undefined &&
+    (cliCompatNodeDir.includes(delimiter) || !Bun.which("node", { PATH: cliCompatNodeDir }))
+  ) {
+    console.error(`${name}: CLI_COMPAT_NODE_DIR must contain an executable node. Received "${cliCompatNodeDir}".`);
+    process.exit(1);
+  }
+
   const packDir = await mkdtemp(join(tmpdir(), "perryfinn-pack-"));
 
   try {
@@ -64,9 +80,8 @@ if (import.meta.main) {
 
     const tarball = join(packDir, packed.filename);
     await checkPackageTarball(name, tarball);
-    const cliCompatNodeDir = process.env.CLI_COMPAT_NODE_DIR;
-    if (bin !== undefined && cliCompatNodeDir) {
-      await checkPackageTarball(name, tarball, cliCompatNodeDir);
+    if (cliCompatNodeDir) {
+      await checkPackageTarball(name, tarball, resolve(cliCompatNodeDir));
     }
   } finally {
     await rm(packDir, { force: true, recursive: true });
