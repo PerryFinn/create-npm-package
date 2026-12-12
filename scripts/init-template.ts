@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -37,13 +38,17 @@ const git = (...args: string[]): string =>
 const read = (path: string): Promise<string> => readFile(join(projectDir, path), "utf8");
 
 const getRepository = (): string => {
-  if (git("rev-parse", "--show-prefix")) {
+  if (!existsSync(join(projectDir, ".git")) || git("rev-parse", "--show-prefix")) {
     throw new Error("请先克隆用模板创建的新 GitHub 仓库。");
   }
 
+  const origin = git("config", "--get", "--default", "", "remote.origin.url");
+  if (!origin) {
+    throw new Error("未设置 origin。请先运行 git remote add origin <新 GitHub 仓库地址>。");
+  }
   const originPattern =
     /^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)([\w-]+\/[\w.-]+?)(?:\.git)?\/?$/i;
-  const repository = git("config", "--get", "remote.origin.url").match(originPattern)?.[1];
+  const repository = origin.match(originPattern)?.[1];
   if (!repository) {
     throw new Error("请将 origin 指向新仓库的 GitHub HTTPS 或 SSH 地址。");
   }
@@ -211,5 +216,8 @@ try {
   await main();
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
+  if (error instanceof Error && "code" in error && String(error.code).startsWith("ERR_PARSE_ARGS_")) {
+    console.error(USAGE);
+  }
   process.exitCode = 1;
 }
