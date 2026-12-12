@@ -1,13 +1,14 @@
 export type CLIWrite = (message: string) => void;
 
-const HELP_TEXT = ["Usage: perryfinn [options]", "", "Options:", "  --help     Show help"].join("\n");
+const HELP_TEXT = ["Usage: perryfinn [options]", "", "Options:", "  -h, --help  Show help"].join("\n");
 
-export const run = (args: string[], write: CLIWrite = console.log): number => {
-  if (args.includes("--help")) {
-    write(HELP_TEXT);
-    return 0;
+export const run = (args: string[], write: CLIWrite = console.log, writeError: CLIWrite = console.error): number => {
+  const unknown = args.find((arg) => arg !== "-h" && arg !== "--help");
+  if (unknown !== undefined) {
+    writeError(`Unknown argument: ${JSON.stringify(unknown)}\nRun 'perryfinn --help' for usage.`);
+    return 1;
   }
 
-  write("perryfinn cli ready");
+  write(args.length > 0 ? HELP_TEXT : "perryfinn cli ready");
   return 0;
 };

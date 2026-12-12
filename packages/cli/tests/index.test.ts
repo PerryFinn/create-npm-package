@@ -2,7 +2,7 @@ import { mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { isDirectRun, main } from "../src/index.js";
 import { run } from "../src/run.js";
 
@@ -17,14 +17,30 @@ describe("run", () => {
     expect(messages).toEqual(["perryfinn cli ready"]);
   });
 
-  it("应输出帮助信息", () => {
+  it.each(["--help", "-h"])("应为 %s 输出帮助信息", (flag) => {
     const messages: string[] = [];
-    const code = run(["--help"], (message: string) => {
+    const code = run([flag], (message: string) => {
       messages.push(message);
     });
 
     expect(code).toBe(0);
     expect(messages[0]).toContain("Usage: perryfinn [options]");
+    expect(messages[0]).toContain("-h, --help");
+  });
+
+  it.each([
+    { args: ["--hepl"], invalid: "--hepl" },
+    { args: ["build"], invalid: "build" },
+    { args: ["--help", "--bad"], invalid: "--bad" },
+    { args: [""], invalid: "" }
+  ])("应拒绝无效参数 $args 并提示帮助命令", ({ args, invalid }) => {
+    const write = vi.fn();
+    const writeError = vi.fn();
+
+    expect(run(args, write, writeError)).toBe(1);
+    expect(write).not.toHaveBeenCalled();
+    expect(writeError).toHaveBeenCalledWith(expect.stringContaining(`"${invalid}"`));
+    expect(writeError).toHaveBeenCalledWith(expect.stringContaining("perryfinn --help"));
   });
 });
 
