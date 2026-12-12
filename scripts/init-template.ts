@@ -175,7 +175,12 @@ const main = async (): Promise<void> => {
     "packages/cli/tests/index.test.ts"
   ]) {
     const original = await read(path);
-    const updated = original.replace(sampleNames, (match) => replacements[match] ?? match);
+    let updated = original.replace(sampleNames, (match) => replacements[match] ?? match);
+    if (path === "README.md") {
+      updated = updated
+        .replace(/<!-- template-only -->[\s\S]*?<!-- \/template-only -->\r?\n(?:\r?\n)?/g, "")
+        .replace("`owner/repo`", `\`${repository}\``);
+    }
     edits.push({ path, original, updated });
   }
 

@@ -1,6 +1,33 @@
 # perryfinn-monorepo
 
+<!-- template-only -->
 一个基于 Bun Workspaces 的 npm 多包模板仓库，包含可独立发布的 `utils`、`cli` 两个包。它用于演示 TypeScript 库包、CLI 包、Changesets 发布、GitHub Actions CI 和基础质量检查的组合方式。
+
+## 从模板创建
+
+在 GitHub 上点 **Use this template** 创建并克隆新仓库。确保 `origin` 指向新 GitHub 仓库，工作区干净，两个示例包仍使用模板原名。
+
+从仓库根目录运行以下命令，把 `@acme` 换成自己的 npm 用户或组织 scope。
+
+```bash
+bun scripts/init-template.ts --scope @acme
+```
+
+例如，仓库 `acme/my-tool` 用 `@acme` 初始化后，库名为 `@acme/my-tool`，CLI 包名为 `@acme/my-tool-cli`，命令为 `my-tool`。脚本会更新包的元数据、文档和 CLI 示例，清理模板自带的发版历史。
+
+如果只需要一个包，可以在初始化后删除 `packages/cli` 或 `packages/utils`，再执行下面的安装和检查命令。
+<!-- /template-only -->
+
+## 本地开发
+
+在仓库根目录运行以下命令。
+
+```bash
+bun install
+bun run ci
+```
+
+初始化后的首次安装会更新 `bun.lock`，请将它和初始化改动一起提交。
 
 ## 包结构
 
@@ -34,26 +61,14 @@
 - Bun `1.4.5`，CI 从根 `package.json` 的 `packageManager` 读取版本。
 - 安装发布包时，`@perryfinn/cli` 支持 Node `^24.11.0 || >=26.0.0`，`@perryfinn/utils` 支持 Node `^26.13.1`。
 
-## 从模板创建
-
-在 GitHub 上点 **Use this template** 创建并克隆新仓库。从仓库根目录运行以下命令，把 `@acme` 换成自己的 npm 用户或组织 scope。
-
-```bash
-bun scripts/init-template.ts --scope @acme
-bun install
-bun run ci
-```
-
-例如，仓库 `acme/my-tool` 用 `@acme` 初始化后，库名为 `@acme/my-tool`，CLI 包名为 `@acme/my-tool-cli`，命令为 `my-tool`。脚本会更新包的元数据、文档和 CLI 示例，清理模板自带的发版历史。首次安装会更新 `bun.lock`，把它和初始化改动一起提交。
-
-脚本要求新仓库的 `origin` 指向 GitHub，工作区干净，两个示例包仍使用模板原名。初始化之后，如果只需要一个包，可以删除 `packages/cli` 或 `packages/utils`。删减后再运行 `bun install` 和 `bun run ci`。
-
+<!-- template-only -->
 ## 运行模板示例
 
 ```bash
 bun install --frozen-lockfile
 bun run ci
 ```
+<!-- /template-only -->
 
 ## 常用命令（根目录）
 
@@ -85,9 +100,11 @@ bun run --filter @perryfinn/cli test
 
 1. 确认 npm 包名归属和打包内容，并运行 `bun run ci`。
 2. 在 GitHub 的 **Settings → Secrets and variables → Actions** 中添加有对应包发布权限的 `NPM_TOKEN` secret。在 **Settings → Actions → General** 中允许 Actions 创建 PR。
-3. 在 **Settings → Secrets and variables → Actions → Variables** 添加 `NPM_RELEASE_REPOSITORY`，值为当前仓库的 `owner/repo`，例如 `acme/my-tool`。
+3. 在 **Settings → Secrets and variables → Actions → Variables** 添加 `NPM_RELEASE_REPOSITORY`，值为 GitHub 仓库全名 `owner/repo`。
 
-原模板仓库通过 CI 验证模板示例，发布变量留空。
+<!-- template-only -->
+原模板仓库通过 CI 验证模板示例，发布变量留空。原模板通过 `develop` 向 `main` 汇入变更，并要求至少一个有写权限的账号批准 PR。
+<!-- /template-only -->
 
 启用后，Changesets 会处理通过 CI 的最新 `main` 提交。有待处理的变更集时，它会创建或更新 release PR。变更集处理完后，它会发布 npm 上尚未存在且通过包校验的版本。
 
@@ -115,7 +132,6 @@ bun run release:publish
 
 - Release PR 由 GitHub Actions 中的 Changesets workflow 自动创建，通常从 `changeset-release/main` 合入 `main`。
 - 按当前仓库的分支保护规则完成评审。先把本次发布需要的提交合入 `main`，再让 Changesets 更新 release PR。合并 release PR 前，确认它包含这次发布需要的版本变更。
-- 原模板仓库通过 `develop` 向 `main` 汇入变更，并要求至少一个有写权限的账号批准 PR。
 
 ## 许可证
 
