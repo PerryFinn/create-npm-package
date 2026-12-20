@@ -58,7 +58,7 @@ bun run ci
 ## 开发环境
 
 - 开发、构建和发布使用 Node 26.13.1 LTS。CI 从 `.node-version` 读取，Volta 从根 `package.json` 读取。
-- Bun `1.4.5`，CI 从根 `package.json` 的 `packageManager` 读取版本。
+- Bun `1.5.0`，CI 从根 `package.json` 的 `packageManager` 读取版本。
 - 安装发布包时，`@perryfinn/cli` 支持 Node `^24.11.0 || >=26.0.0`，`@perryfinn/utils` 支持 Node `^26.13.1`。
 
 <!-- template-only -->
