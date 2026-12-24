@@ -1,0 +1,48 @@
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.9.8",
+  "base_commit_sha": "03044f5db02dbfc9c990b985e3c4ee6b400ae19c",
+  "prompts": {
+    "413ad85d09d1237c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a27fdb1c-94c4-4871-9885-c1bcfbf99403",
+        "model": "qwen3.7-max"
+      },
+      "human_author": "PerryFinn <perryfinn@163.com>",
+      "messages": [],
+      "total_additions": 202,
+      "total_deletions": 62,
+      "accepted_lines": 130,
+      "overriden_lines": 0,
+      "token_usage": {
+        "input_tokens": 823821,
+        "output_tokens": 21205,
+        "cache_read_tokens": 587862,
+        "cache_creation_tokens": 409159,
+        "total_cost": null
+      }
+    },
+    "89d06a76c52b9f53": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20b3c9ae-d504-44cc-aa61-dbefd736e507",
+        "model": "qwen3.7-max"
+      },
+      "human_author": "PerryFinn <perryfinn@163.com>",
+      "messages": [],
+      "total_additions": 7,
+      "total_deletions": 10,
+      "accepted_lines": 7,
+      "overriden_lines": 0,
+      "token_usage": {
+        "input_tokens": 193025,
+        "output_tokens": 6978,
+        "cache_read_tokens": 206022,
+        "cache_creation_tokens": 94462,
+        "total_cost": null
+      }
+    }
+  }
+}
