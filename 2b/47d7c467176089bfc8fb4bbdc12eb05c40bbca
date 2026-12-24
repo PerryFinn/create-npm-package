@@ -1,0 +1,31 @@
+biome.jsonc
+  6f6688e075f42397 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.9.8",
+  "base_commit_sha": "2b47d7c467176089bfc8fb4bbdc12eb05c40bbca",
+  "prompts": {
+    "6f6688e075f42397": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a71e-e8b9-7f10-8e9d-31fe5bd823a7",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "PerryFinn <perryfinn@163.com>",
+      "messages": [],
+      "total_additions": 1,
+      "total_deletions": 0,
+      "accepted_lines": 1,
+      "overriden_lines": 0,
+      "messages_url": "https://gitai.cvte.com/cas/79c0ed6242b70f4e188113c06e8c7f469e56f8e47150937452aeb5cfb346b217",
+      "token_usage": {
+        "input_tokens": 134402,
+        "output_tokens": 26233,
+        "cache_read_tokens": 6687405,
+        "cache_creation_tokens": null,
+        "total_cost": null
+      }
+    }
+  }
+}
