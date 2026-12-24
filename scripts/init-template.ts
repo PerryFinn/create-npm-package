@@ -33,7 +33,7 @@ type Edit = {
 };
 
 const git = (...args: string[]): string =>
-  execFileSync("git", args, { cwd: projectDir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  execFileSync("git", args, { cwd: projectDir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trimEnd();
 
 const read = (path: string): Promise<string> => readFile(join(projectDir, path), "utf8");
 
@@ -55,8 +55,9 @@ const getRepository = (): string => {
   if (repository.toLowerCase() === TEMPLATE_REPOSITORY.toLowerCase()) {
     throw new Error("请通过 GitHub Use this template 创建并克隆新仓库后再初始化。");
   }
-  if (git("status", "--porcelain")) {
-    throw new Error("初始化需要干净的工作区，请先处理现有改动。");
+  const status = git("-c", "core.quotePath=false", "status", "--porcelain");
+  if (status) {
+    throw new Error(`初始化需要干净的工作区，请先处理以下改动。\n${status}`);
   }
 
   return repository;
@@ -90,14 +91,18 @@ const applyEdits = async (edits: Edit[]): Promise<void> => {
 
 const main = async (): Promise<void> => {
   const {
-    values: { scope, help }
+    values: { scope: scopes = [], help }
   } = parseArgs({
-    options: { scope: { type: "string" }, help: { type: "boolean", short: "h" } }
+    options: { scope: { type: "string", multiple: true }, help: { type: "boolean", short: "h" } }
   });
   if (help) {
     console.log(USAGE);
     return;
   }
+  if (scopes.length > 1) {
+    throw new Error(`--scope 只能指定一次。\n${USAGE}`);
+  }
+  const [scope] = scopes;
   if (!scope || !/^@[a-z0-9][a-z0-9._-]*$/.test(scope)) {
     throw new Error(`请提供有效的 npm scope，例如 @acme。\n${USAGE}`);
   }
