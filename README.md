@@ -122,7 +122,7 @@ bunx changeset add
 
 2. 更新版本、changelog 和 `bun.lock`，由 Changesets 一次提交
 
-如果暂存区或 `bun.lock` 已有改动，命令会列出文件并停止。请先处理这些改动。
+如果暂存区已有改动，命令会列出文件并停止。命令也会检查 `bun.lock`、各包的 `package.json` 和 `CHANGELOG.md`，以及 `.changeset/` 下的变更集。请先处理这些文件的未提交改动，包括未跟踪的文件。其他文件的未暂存改动可以保留。
 
 ```bash
 bun run release:version
