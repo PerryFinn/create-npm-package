@@ -17,6 +17,7 @@
       "!**/bun.lock",
       "!**/pnpm-lock.yaml",
       "!**/.idea/**/*",
+      "!**/.claude/**/*",
       "!**/.changeset/**/*",
       "!**/.turbo/**/*",
       "!**/coverage/**/*"

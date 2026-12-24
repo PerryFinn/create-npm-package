@@ -55,7 +55,7 @@
     "lint:fix": "biome check --write .",
     "prepare": "bunx husky",
     "release:publish": "bun scripts/release-publish.ts",
-    "release:version": "git diff --cached --name-only --exit-code && git diff --name-only --exit-code -- bun.lock && changeset version",
+    "release:version": "bun scripts/release-version.ts",
     "test": "bun test ./scripts && bun run --workspaces test",
     "test:coverage": "bun test ./scripts && bun run --workspaces test:coverage"
   },

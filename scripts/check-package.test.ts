@@ -18,7 +18,8 @@ test("应在打包前提示缺失的构建产物和无效的兼容性 Node 目�
   const cwd = await mkdtemp(join(tmpdir(), "check-package-"));
   try {
     const main = "./dist/index.cjs";
-    await Bun.write(join(cwd, "package.json"), JSON.stringify({ name: "example", version: "1.0.0", main, bin: main }));
+    const manifest = { name: "example", version: "1.0.0", main };
+    await Bun.write(join(cwd, "package.json"), JSON.stringify({ ...manifest, bin: main }));
     const check = (nodeDir?: string) =>
       Bun.spawnSync([process.execPath, join(import.meta.dir, "check-package.ts")], {
         cwd,
@@ -36,6 +37,20 @@ test("应在打包前提示缺失的构建产物和无效的兼容性 Node 目�
     expect(invalid.exitCode).toBe(1);
     expect(invalid.stderr.toString()).toContain("CLI_COMPAT_NODE_DIR");
     expect(invalid.stdout.toString()).toBe("");
+
+    for (const [field, missing] of [
+      [{ types: "./dist/index.d.ts" }, "./dist/index.d.ts"],
+      [{ exports: { ".": { import: { types: "./dist/index.d.ts" } } } }, "./dist/index.d.ts"],
+      [{ exports: { ".": { require: { types: "./dist/index.d.cts" } } } }, "./dist/index.d.cts"],
+      [{ bin: "./dist/cli.cjs" }, "./dist/cli.cjs"],
+      [{ bin: { example: main, other: "./dist/other.cjs" } }, "./dist/other.cjs"]
+    ] as const) {
+      await Bun.write(join(cwd, "package.json"), JSON.stringify({ ...manifest, ...field }));
+      const result = check();
+      expect(result.exitCode).toBe(1);
+      expect(result.stdout.toString()).toBe("");
+      expect(result.stderr.toString()).toContain(`example is missing ${missing}. Run \`bun run build\` first.`);
+    }
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }
