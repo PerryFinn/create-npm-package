@@ -1,0 +1,37 @@
+scripts/release-version.ts
+  6f6688e075f42397 1-19
+scripts/release-version.test.ts
+  6f6688e075f42397 7-39,52-53,81,87,91
+README.md
+  6f6688e075f42397 125
+package.json
+  6f6688e075f42397 58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.9.8",
+  "base_commit_sha": "fa3e73751d36759c7250494f5d1ea372eba74b03",
+  "prompts": {
+    "6f6688e075f42397": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a71e-e8b9-7f10-8e9d-31fe5bd823a7",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "PerryFinn <perryfinn@163.com>",
+      "messages": [],
+      "total_additions": 110,
+      "total_deletions": 56,
+      "accepted_lines": 64,
+      "overriden_lines": 0,
+      "messages_url": "https://gitai.cvte.com/cas/7e1cf230569f73a37b6577a1f83a2172834a3efca8cb2344101a292cf278a5c0",
+      "token_usage": {
+        "input_tokens": 32092,
+        "output_tokens": 9779,
+        "cache_read_tokens": 2734202,
+        "cache_creation_tokens": null,
+        "total_cost": null
+      }
+    }
+  }
+}
