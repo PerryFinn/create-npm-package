@@ -1,0 +1,33 @@
+scripts/check-package.ts
+  6f6688e075f42397 7-14,74-77
+scripts/check-package.test.ts
+  6f6688e075f42397 21-22,40-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.9.8",
+  "base_commit_sha": "96d638cd81565c559b51a2f80971989181071cfc",
+  "prompts": {
+    "6f6688e075f42397": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a71e-e8b9-7f10-8e9d-31fe5bd823a7",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "PerryFinn <perryfinn@163.com>",
+      "messages": [],
+      "total_additions": 0,
+      "total_deletions": 0,
+      "accepted_lines": 28,
+      "overriden_lines": 0,
+      "messages_url": "https://gitai.cvte.com/cas/7e1cf230569f73a37b6577a1f83a2172834a3efca8cb2344101a292cf278a5c0",
+      "token_usage": {
+        "input_tokens": 32092,
+        "output_tokens": 9779,
+        "cache_read_tokens": 2734202,
+        "cache_creation_tokens": null,
+        "total_cost": null
+      }
+    }
+  }
+}
