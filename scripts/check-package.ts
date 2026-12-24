@@ -4,7 +4,14 @@ import { tmpdir } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { $ } from "bun";
 
-type PackageManifest = { name: string; bin?: string | Record<string, string>; main?: string; module?: string };
+type PackageManifest = {
+  name: string;
+  bin?: string | Record<string, string>;
+  main?: string;
+  module?: string;
+  types?: string;
+  exports?: { "."?: { import?: { types?: string }; require?: { types?: string } } };
+};
 
 const checkUtilsExports = `
 import assert from "node:assert/strict";
@@ -64,8 +71,10 @@ export async function checkPackageTarball(name: string, tarball: string, nodeBin
 }
 
 if (import.meta.main) {
-  const { name, bin, main, module }: PackageManifest = await Bun.file("package.json").json();
-  for (const entry of [main, module]) {
+  const { name, bin, main, module, types, exports }: PackageManifest = await Bun.file("package.json").json();
+  const root = exports?.["."];
+  const bins = typeof bin === "string" ? [bin] : Object.values(bin ?? {});
+  for (const entry of new Set([main, module, types, root?.import?.types, root?.require?.types, ...bins])) {
     if (entry && !(await Bun.file(entry).exists())) {
       console.error(`${name} is missing ${entry}. Run \`bun run build\` first.`);
       process.exit(1);
